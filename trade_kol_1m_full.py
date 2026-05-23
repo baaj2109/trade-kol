@@ -40,7 +40,7 @@ CONFIG = {
     "confirmation_bars": 3,
     "confirmation_min": 2,
     "cooldown_after_loss": 5,
-    "max_position": 3,
+    "max_position": 1,
 }
 
 print(f"{Fore.MAGENTA}\n*** KOL Consensus Trading System - {VERSION} ***\n{Style.RESET_ALL}")
