@@ -118,11 +118,11 @@ def check_exit(price, ts):
     else:
         if not trade_state['is_be_active'] and pnl_pts >= CFG["trail_trigger_atr"] * atr:
             trade_state['is_be_active'] = True
-            trade_state['sl_trigger'] = entry + CFG["be_offset"] if pos > 0 else entry - CFG["be_offset"]
+            trade_state['sl_trigger'] = round(entry + CFG["be_offset"] if pos > 0 else entry - CFG["be_offset"])
             print(f"{Fore.GREEN}[BE] 保本啟動，止損移至 {trade_state['sl_trigger']:.0f}{Style.RESET_ALL}")
 
         if trade_state['is_be_active']:
-            trail_sl = price - (CFG["trail_atr"] * atr) if pos > 0 else price + (CFG["trail_atr"] * atr)
+            trail_sl = round(price - (CFG["trail_atr"] * atr) if pos > 0 else price + (CFG["trail_atr"] * atr))
             if pos > 0:
                 trade_state['sl_trigger'] = max(trade_state['sl_trigger'], trail_sl)
             else:
@@ -131,7 +131,7 @@ def check_exit(price, ts):
         pnl_atr = pnl_pts / atr if atr > 0 else 0
         if pnl_atr >= 1.0:
             tight_trail = max(CFG["cont_trail_start"] - pnl_atr * CFG["cont_trail_decay"], CFG["cont_trail_min"]) * atr
-            lock_sl = price - tight_trail if pos > 0 else price + tight_trail
+            lock_sl = round(price - tight_trail if pos > 0 else price + tight_trail)
             if pos > 0:
                 trade_state['sl_trigger'] = max(trade_state['sl_trigger'], lock_sl)
             else:
@@ -179,7 +179,7 @@ def handle_order(stat, msg):
             if not bar.empty and 'atr' in bar.columns and not pd.isna(bar['atr'].iloc[-1]):
                 atr = bar['atr'].iloc[-1]
                 sl_pts = CFG["sl_atr"] * atr
-                trade_state["sl_trigger"] = deal["price"] - sl_pts if pos > 0 else deal["price"] + sl_pts
+                trade_state["sl_trigger"] = round(deal["price"] - sl_pts if pos > 0 else deal["price"] + sl_pts)
             print(f"{Fore.GREEN}[ENTRY] {'LONG' if pos>0 else 'SHORT'} @ {deal['price']} | SL={trade_state['sl_trigger']:.0f}{Style.RESET_ALL}")
         else:
             pos_dir = 1 if trade_state["position"] > 0 else -1

@@ -95,12 +95,12 @@ def run():
 
             if sig != 0:
                 position = sig
-                entry_price = close
+                entry_price = round(close)
                 entry_time = bar.name
                 in_position = True
                 is_be_active = False
                 sl_pts = cfg["sl_atr"] * atr_val
-                sl_trigger = entry_price - sl_pts if sig > 0 else entry_price + sl_pts
+                sl_trigger = round(entry_price - sl_pts) if sig > 0 else round(entry_price + sl_pts)
         else:
             pos = position
             pnl_pts = (close - entry_price) if pos > 0 else (entry_price - close)
@@ -110,14 +110,14 @@ def run():
 
             if (pos > 0 and bar['low'] <= sl_trigger) or (pos < 0 and bar['high'] >= sl_trigger):
                 exit_reason = "Stop"
-                exit_price = sl_trigger
+                exit_price = round(sl_trigger)
             else:
                 if not is_be_active and pnl_pts >= cfg["trail_trigger_atr"] * atr_val:
                     is_be_active = True
-                    sl_trigger = entry_price + cfg["be_offset"] if pos > 0 else entry_price - cfg["be_offset"]
+                    sl_trigger = round(entry_price + cfg["be_offset"] if pos > 0 else entry_price - cfg["be_offset"])
 
                 if is_be_active:
-                    trail_sl = close - (cfg["trail_atr"] * atr_val) if pos > 0 else close + (cfg["trail_atr"] * atr_val)
+                    trail_sl = round(close - (cfg["trail_atr"] * atr_val) if pos > 0 else close + (cfg["trail_atr"] * atr_val))
                     if pos > 0:
                         sl_trigger = max(sl_trigger, trail_sl)
                     else:
@@ -126,7 +126,7 @@ def run():
                 pnl_atr = pnl_pts / atr_val if atr_val > 0 else 0
                 if pnl_atr >= 1.0:
                     tight_trail = max(cfg["cont_trail_start"] - pnl_atr * cfg["cont_trail_decay"], cfg["cont_trail_min"]) * atr_val
-                    lock_sl = close - tight_trail if pos > 0 else close + tight_trail
+                    lock_sl = round(close - tight_trail if pos > 0 else close + tight_trail)
                     if pos > 0:
                         sl_trigger = max(sl_trigger, lock_sl)
                     else:
@@ -144,7 +144,7 @@ def run():
 
     if in_position:
         last = df.iloc[-1]
-        pnl = (last['close'] - entry_price) * abs(position) if position > 0 else (entry_price - last['close']) * abs(position)
+        pnl = (round(last['close']) - entry_price) * abs(position) if position > 0 else (entry_price - round(last['close'])) * abs(position)
         total_pnl += pnl
         log_trade(entry_time, last.name, position, entry_price, last['close'], pnl, "End")
 
