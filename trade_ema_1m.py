@@ -34,13 +34,14 @@ CFG = {
     "rsi_long_min": 40,
     "rsi_short_max": 60,
     "adx_min": 15,
-    "sl_atr": 3.0,
-    "be_offset": 2,
+    "sl_atr": 3.5,
+    "be_offset": 0,
+    "be_atr": 0.20,
     "trail_trigger_atr": 1.2,
     "trail_atr": 1.2,
     "cont_trail_start": 1.5,
     "cont_trail_decay": 0.15,
-    "cont_trail_min": 0.5,
+    "cont_trail_min": 0.4,
     "warmup_bars": 100,
     "max_history": 500,
 }
@@ -118,7 +119,8 @@ def check_exit(price, ts):
     else:
         if not trade_state['is_be_active'] and pnl_pts >= CFG["trail_trigger_atr"] * atr:
             trade_state['is_be_active'] = True
-            trade_state['sl_trigger'] = round(entry + CFG["be_offset"] if pos > 0 else entry - CFG["be_offset"])
+            be_off = round(CFG.get("be_atr", 0) * atr) if CFG.get("be_atr", 0) > 0 else 2
+            trade_state['sl_trigger'] = round(entry + be_off if pos > 0 else entry - be_off)
             print(f"{Fore.GREEN}[BE] 保本啟動，止損移至 {trade_state['sl_trigger']:.0f}{Style.RESET_ALL}")
 
         if trade_state['is_be_active']:

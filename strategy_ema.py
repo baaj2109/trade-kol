@@ -27,13 +27,13 @@ CONFIG = {
     "adx_min": 15,
     "vol_mult": 1.0,
     "atr_len": 14,
-    "sl_atr": 3.0,
-    "be_offset": 2,
+    "sl_atr": 3.5,
+    "be_atr": 0.20,
     "trail_trigger_atr": 1.2,
     "trail_atr": 1.2,
     "cont_trail_start": 1.5,
     "cont_trail_decay": 0.15,
-    "cont_trail_min": 0.5,
+    "cont_trail_min": 0.4,
 }
 
 logs = []
@@ -113,8 +113,9 @@ def run():
                 exit_price = round(sl_trigger)
             else:
                 if not is_be_active and pnl_pts >= cfg["trail_trigger_atr"] * atr_val:
+                    be_offset = round(cfg["be_atr"] * atr_val) if cfg["be_atr"] > 0 else 2
                     is_be_active = True
-                    sl_trigger = round(entry_price + cfg["be_offset"] if pos > 0 else entry_price - cfg["be_offset"])
+                    sl_trigger = round(entry_price + be_offset if pos > 0 else entry_price - be_offset)
 
                 if is_be_active:
                     trail_sl = round(close - (cfg["trail_atr"] * atr_val) if pos > 0 else close + (cfg["trail_atr"] * atr_val))
