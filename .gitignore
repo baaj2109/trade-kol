@@ -1,0 +1,11 @@
+__pycache__/
+.venv/
+venv/
+*.csv
+*.log
+crypto-kol-quant/
+CACHEDIR.TAG
+bin/
+lib/
+docs/
+
