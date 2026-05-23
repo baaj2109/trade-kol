@@ -19,17 +19,17 @@ import pandas_ta as ta
 CSV = os.path.join(os.path.dirname(__file__), "mxf_6mo.csv")
 
 CONFIG = {
-    "ema_fast": 20,
+    "ema_fast": 13,
     "rsi_len": 14,
     "rsi_long_min": 40,
     "rsi_short_max": 60,
     "adx_len": 14,
-    "adx_min": 20,
+    "adx_min": 15,
     "vol_mult": 1.0,
     "atr_len": 14,
     "sl_atr": 3.0,
     "be_offset": 2,
-    "trail_trigger_atr": 1.0,
+    "trail_trigger_atr": 1.2,
     "trail_atr": 1.2,
     "cont_trail_start": 1.5,
     "cont_trail_decay": 0.15,
