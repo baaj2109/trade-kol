@@ -34,6 +34,7 @@ CONFIG = {
     "cont_trail_start": 1.5,
     "cont_trail_decay": 0.15,
     "cont_trail_min": 0.4,
+    "max_bars": 30,
 }
 
 logs = []
@@ -70,6 +71,7 @@ def run():
     entry_time = None
     sl_trigger = 0
     is_be_active = False
+    entry_bar_idx = 0
 
     for i in range(warmup, total):
         bar = df.iloc[i]
@@ -99,6 +101,7 @@ def run():
                 entry_time = bar.name
                 in_position = True
                 is_be_active = False
+                entry_bar_idx = i
                 sl_pts = cfg["sl_atr"] * atr_val
                 sl_trigger = round(entry_price - sl_pts) if sig > 0 else round(entry_price + sl_pts)
         else:
@@ -108,10 +111,16 @@ def run():
             exit_reason = ""
             exit_price = 0
 
+            # 時間出場：持倉超過 N 根 K 線
+            if cfg["max_bars"] < 99999 and (i - entry_bar_idx) >= cfg["max_bars"]:
+                exit_reason = "MaxBars"
+                exit_price = round(close)
+
+            # 觸及停損
             if (pos > 0 and bar['low'] <= sl_trigger) or (pos < 0 and bar['high'] >= sl_trigger):
                 exit_reason = "Stop"
                 exit_price = round(sl_trigger)
-            else:
+            elif not exit_reason:
                 if not is_be_active and pnl_pts >= cfg["trail_trigger_atr"] * atr_val:
                     be_offset = round(cfg["be_atr"] * atr_val) if cfg["be_atr"] > 0 else 2
                     is_be_active = True

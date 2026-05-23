@@ -42,6 +42,7 @@ CFG = {
     "cont_trail_start": 1.5,
     "cont_trail_decay": 0.15,
     "cont_trail_min": 0.4,
+    "max_bars": 30,
     "warmup_bars": 100,
     "max_history": 500,
 }
