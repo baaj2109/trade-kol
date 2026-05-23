@@ -27,13 +27,13 @@ CONFIG = {
     "adx_min": 20,
     "vol_mult": 1.0,
     "atr_len": 14,
-    "sl_atr": 2.5,
+    "sl_atr": 3.0,
     "be_offset": 2,
     "trail_trigger_atr": 1.0,
-    "trail_atr": 1.0,
-    "cont_trail_start": 1.3,
-    "cont_trail_decay": 0.25,
-    "cont_trail_min": 0.4,
+    "trail_atr": 1.2,
+    "cont_trail_start": 1.5,
+    "cont_trail_decay": 0.15,
+    "cont_trail_min": 0.5,
 }
 
 logs = []
