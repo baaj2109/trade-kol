@@ -13,8 +13,11 @@ venv/
 __pycache__/
 *.pyc
 *.pkl
-*.pyc
 *.csv
+*.log
+
+# 舊實驗腳本
+archive/
 
 # Pine Script 原始碼在另一處
 trading-view/
