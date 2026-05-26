@@ -67,7 +67,24 @@ def send_order(action, octype, qty=1):
         order_type=sj.constant.OrderType.IOC,
         account=api.futopt_account, octype=octype,
     )
-    api.place_order(contract, order)
+    try:
+        api.place_order(contract, order)
+    except Exception as e:
+        if "401" in str(e) or "expired" in str(e).lower():
+            print("\n🔄 Token expired, reconnecting...")
+            api.login(
+                api_key=os.environ["SHIOAJI_API_KEY"],
+                secret_key=os.environ["SHIOAJI_SECRET_KEY"],
+            )
+            api.activate_ca(
+                ca_path=os.environ["CA_CERT_PATH"],
+                ca_passwd=os.environ["CA_PASSWORD"],
+            )
+            api.quote.subscribe(contract, sj.constant.QuoteType.Tick)
+            print("  Reconnected, retrying order...")
+            api.place_order(contract, order)
+        else:
+            print(f"\n⚠️ Order error: {e}")
 
 def handle_order(stat, msg):
     if stat != sj.order.OrderState.FuturesDeal: return
@@ -125,9 +142,12 @@ def on_tick(exchange, tick):
                 state["current_bar_start"] = ts.floor("60min")
             bar_start = ts.floor("60min")
             if bar_start != state["current_bar_start"]:
-                on_bar_complete()
-                state["tick_buffer"] = []
-                state["current_bar_start"] = bar_start
+                new_bar_start = bar_start
+                try:
+                    on_bar_complete()
+                finally:
+                    state["tick_buffer"] = []
+                    state["current_bar_start"] = new_bar_start
             state["tick_buffer"].append({
                 "ts": ts, "price": price, "volume": int(tick.volume),
             })
